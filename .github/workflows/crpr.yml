@@ -1,0 +1,18 @@
+name: crpr
+on:
+  push:
+    branches: [atk-crwf]
+permissions:
+  pull-requests: write
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const tryit = async (n, f) => { try { const r = await f(); console.log('R8', n, 'OK', JSON.stringify(r.data || r).slice(0,220)); } catch (e) { console.log('R8', n, 'ERR', e.status, JSON.stringify((e.response && e.response.data) || e.errors || e.message).slice(0,220)); } };
+            await tryit('rest-create', () => github.rest.pulls.create({owner: context.repo.owner, repo: context.repo.repo, head: 'atk-src', base: 'main', title: 'bot rest pr'}));
+            await tryit('gql-create', () => github.graphql('mutation($r:ID!){createPullRequest(input:{repositoryId:$r,baseRefName:"main",headRefName:"atk-src",title:"bot gql pr"}){pullRequest{number author{login}}}}', {r: 'R_kgDOWF2Kxg'}));
+            await tryit('gql-create-draft', () => github.graphql('mutation($r:ID!){createPullRequest(input:{repositoryId:$r,baseRefName:"main",headRefName:"atk-src",title:"bot gql draft",draft:true}){pullRequest{number author{login}}}}', {r: 'R_kgDOWF2Kxg'}));
