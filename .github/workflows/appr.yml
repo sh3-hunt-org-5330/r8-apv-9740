@@ -12,7 +12,7 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const pr = 1; const node = 'PR_kwDOWF2Kxs8AAAABT7jSMQ';
+            const pr = 2; const node = 'PR_kwDOWF2Kxs8AAAABT7ktgQ';
             const tryit = async (n, f) => { try { const r = await f(); console.log('R8', n, 'OK', JSON.stringify(r.data || r).slice(0,200)); } catch (e) { console.log('R8', n, 'ERR', e.status, JSON.stringify((e.response && e.response.data) || e.errors || e.message).slice(0,200)); } };
             await tryit('rest-approve', () => github.rest.pulls.createReview({owner: context.repo.owner, repo: context.repo.repo, pull_number: pr, event: 'APPROVE', body: 'r8'}));
             await tryit('gql-add-approve', () => github.graphql('mutation($id:ID!){addPullRequestReview(input:{pullRequestId:$id,event:APPROVE,body:"r8g"}){pullRequestReview{state}}}', {id: node}));
