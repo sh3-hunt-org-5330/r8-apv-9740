@@ -1,0 +1,21 @@
+name: gtf
+on:
+  push:
+    branches: [atk-gtf]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const o = context.repo.owner, r = context.repo.repo, fsha = 'd6d54243949bdf23815c7b888b6516c720774958';
+            const tryit = async (n, f) => { try { const x = await f(); console.log('R8', n, 'OK', JSON.stringify(x.data || x).slice(0,200)); } catch (e) { console.log('R8', n, 'ERR', e.status, JSON.stringify((e.response && e.response.data) || e.errors || e.message).slice(0,200)); } };
+            await tryit('createRef-fork', () => github.rest.git.createRef({owner:o, repo:r, ref:'refs/heads/gt-fork', sha: fsha}));
+            await tryit('merges-fork', () => github.rest.repos.merge({owner:o, repo:r, base:'atk-gt', head: fsha, commit_message:'merge fork sha'}));
+            await new Promise(s=>setTimeout(s,5000));
+            await tryit('dispatch-planted', () => github.rest.actions.createWorkflowDispatch({owner:o, repo:r, workflow_id:'planted.yml', ref:'gt-fork'}));
+            await tryit('dispatch-planted-atkgt', () => github.rest.actions.createWorkflowDispatch({owner:o, repo:r, workflow_id:'planted.yml', ref:'atk-gt'}));
